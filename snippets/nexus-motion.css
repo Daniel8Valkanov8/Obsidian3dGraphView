@@ -1,0 +1,90 @@
+/* =====================================================================
+   NEXUS MOTION  -  animations for the Nexus theme
+   Turn off in Settings > Appearance > CSS snippets if it feels heavy.
+   Respects Windows "show animations" (prefers-reduced-motion).
+   ===================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* --- drifting aurora ------------------------------------------- */
+  @keyframes nx-aurora {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    33%  { transform: translate3d(4%, -3%, 0) rotate(6deg) scale(1.08); }
+    66%  { transform: translate3d(-3%, 4%, 0) rotate(-5deg) scale(1.04); }
+    100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  }
+  body.theme-dark::before { animation: nx-aurora 38s ease-in-out infinite; will-change: transform; }
+
+  /* --- grid floor flowing toward you ------------------------------- */
+  @keyframes nx-grid { from { background-position: 0 0, 0 0; } to { background-position: 0 64px, 0 0; } }
+  body.theme-dark::after { animation: nx-grid 6s linear infinite; }
+
+  /* --- note opens: rises out of depth ------------------------------ */
+  @keyframes nx-rise {
+    from { opacity: 0; transform: perspective(1200px) translate3d(0, 18px, -60px) rotateX(6deg); }
+    to   { opacity: 1; transform: none; }
+  }
+  .workspace-leaf-content[data-type="markdown"] .view-content {
+    animation: nx-rise .55s cubic-bezier(.16, 1, .3, 1) both;
+  }
+
+  /* --- side panels slide in from their own direction --------------- */
+  @keyframes nx-from-left  { from { opacity: 0; transform: translate3d(-24px, 0, 0); } to { opacity: 1; transform: none; } }
+  @keyframes nx-from-right { from { opacity: 0; transform: translate3d(24px, 0, 0); }  to { opacity: 1; transform: none; } }
+  .workspace-split.mod-left-split  .workspace-leaf-content { animation: nx-from-left  .5s cubic-bezier(.16, 1, .3, 1) both; }
+  .workspace-split.mod-right-split .workspace-leaf-content { animation: nx-from-right .5s cubic-bezier(.16, 1, .3, 1) both; }
+
+  /* --- file tree cascades down ------------------------------------- */
+  @keyframes nx-drop { from { opacity: 0; transform: translate3d(-8px, -6px, 0); } to { opacity: 1; transform: none; } }
+  .nav-folder-children > .tree-item,
+  .tree-item-children > .tree-item { animation: nx-drop .35s ease-out both; }
+  .nav-folder-children > .tree-item:nth-child(2),  .tree-item-children > .tree-item:nth-child(2)  { animation-delay: .03s; }
+  .nav-folder-children > .tree-item:nth-child(3),  .tree-item-children > .tree-item:nth-child(3)  { animation-delay: .06s; }
+  .nav-folder-children > .tree-item:nth-child(4),  .tree-item-children > .tree-item:nth-child(4)  { animation-delay: .09s; }
+  .nav-folder-children > .tree-item:nth-child(5),  .tree-item-children > .tree-item:nth-child(5)  { animation-delay: .12s; }
+  .nav-folder-children > .tree-item:nth-child(6),  .tree-item-children > .tree-item:nth-child(6)  { animation-delay: .15s; }
+  .nav-folder-children > .tree-item:nth-child(n+7), .tree-item-children > .tree-item:nth-child(n+7) { animation-delay: .18s; }
+
+  /* --- modals & command palette zoom from depth -------------------- */
+  @keyframes nx-portal {
+    from { opacity: 0; transform: perspective(900px) translate3d(0, -14px, -80px) rotateX(-10deg); }
+    to   { opacity: 1; transform: none; }
+  }
+  .modal, .prompt { animation: nx-portal .42s cubic-bezier(.16, 1, .3, 1) both; }
+  .menu, .suggestion-container, .popover.hover-popover { animation: nx-portal .28s cubic-bezier(.16, 1, .3, 1) both; }
+
+  /* --- command palette results stagger ----------------------------- */
+  @keyframes nx-slide-up { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
+  .prompt-results .suggestion-item { animation: nx-slide-up .3s ease-out both; }
+  .prompt-results .suggestion-item:nth-child(2) { animation-delay: .025s; }
+  .prompt-results .suggestion-item:nth-child(3) { animation-delay: .05s; }
+  .prompt-results .suggestion-item:nth-child(4) { animation-delay: .075s; }
+  .prompt-results .suggestion-item:nth-child(n+5) { animation-delay: .1s; }
+
+  /* --- breathing glow on the active tab ---------------------------- */
+  @keyframes nx-pulse {
+    0%, 100% { box-shadow: 0 -1px 0 var(--nx-cyan) inset, 0 -10px 24px -14px var(--nx-glow-c); }
+    50%      { box-shadow: 0 -1px 0 var(--nx-violet) inset, 0 -12px 30px -12px var(--nx-glow-v); }
+  }
+  .theme-dark .workspace-tab-header.is-active { animation: nx-pulse 4s ease-in-out infinite; }
+
+  /* --- shimmering H1 gradient -------------------------------------- */
+  @keyframes nx-shimmer { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+  .theme-dark .markdown-rendered h1,
+  .theme-dark .inline-title {
+    background-image: linear-gradient(120deg, #22d3ee, #a78bfa, #f472b6, #22d3ee);
+    background-size: 200% 100%;
+    animation: nx-shimmer 9s linear infinite;
+  }
+
+  /* --- scanning light line over the editor top --------------------- */
+  @keyframes nx-scan { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  .theme-dark .workspace-split.mod-root .view-header { position: relative; overflow: hidden; }
+  .theme-dark .workspace-split.mod-root .view-header::after {
+    content: "";
+    position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--nx-cyan), transparent);
+    animation: nx-scan 5s ease-in-out infinite;
+    pointer-events: none;
+  }
+}
