@@ -5,6 +5,7 @@
     - темата Nexus            -> .obsidian\themes\Nexus
     - анимациите nexus-motion -> .obsidian\snippets
     - плъгина New 3D Graph    -> .obsidian\plugins\new-3d-graph (сваля се от официалния GitHub release)
+    - Nexus Graph FX          -> .obsidian\plugins\nexus-graph-fx (холографски точки + червени сигнали по връзките)
     - настройките на 3D графа (ако вече имаш свои, не ги пипа без -Force)
   и ги включва в appearance.json и community-plugins.json.
 
@@ -55,10 +56,19 @@ if ($sn -notcontains 'nexus-motion') { $sn += 'nexus-motion' }
 $ap | Add-Member -Force NoteProperty enabledCssSnippets $sn
 [IO.File]::WriteAllText("$ob\appearance.json", ($ap | ConvertTo-Json -Depth 5), $utf8)
 
-# 4. community-plugins.json
-$cp = @(Read-Json "$ob\community-plugins.json" @())
-if ($cp -notcontains 'new-3d-graph') { $cp += 'new-3d-graph' }
-[IO.File]::WriteAllText("$ob\community-plugins.json", (ConvertTo-Json @($cp)), $utf8)
+# 4. Nexus Graph FX (холографски точки + сигнали по връзките)
+New-Item -ItemType Directory -Force "$ob\plugins\nexus-graph-fx" | Out-Null
+Copy-Item "$src\plugins\nexus-graph-fx\main.js", "$src\plugins\nexus-graph-fx\manifest.json" "$ob\plugins\nexus-graph-fx\" -Force
+Write-Host "Nexus Graph FX - инсталиран" -ForegroundColor Green
+
+# 5. community-plugins.json (обикновен списък от имена)
+$cp = New-Object System.Collections.Generic.List[string]
+if (Test-Path "$ob\community-plugins.json") {
+    foreach ($x in (Get-Content "$ob\community-plugins.json" -Raw | ConvertFrom-Json)) { foreach ($y in @($x)) { if ($y -is [string]) { $cp.Add($y) } } }
+}
+foreach ($id in 'new-3d-graph', 'nexus-graph-fx') { if (-not $cp.Contains($id)) { $cp.Add($id) } }
+$json = '[' + (($cp | ForEach-Object { '"' + $_.Replace('"', '\"') + '"' }) -join ',') + ']'
+[IO.File]::WriteAllText("$ob\community-plugins.json", $json, $utf8)
 
 Write-Host "`nГотово. Отвори Obsidian; ако пита за community plugins - включи ги (Turn on community plugins)." -ForegroundColor Cyan
 Write-Host "3D графът: иконката в лявата лента или Ctrl+P -> 'Open 3D Graph'."

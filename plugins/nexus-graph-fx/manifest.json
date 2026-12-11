@@ -1,0 +1,9 @@
+{
+  "id": "nexus-graph-fx",
+  "name": "Nexus Graph FX",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Holographic nodes, glow halos and directional signals along links for the New 3D Graph plugin.",
+  "author": "Daniel Valkanov",
+  "isDesktopOnly": true
+}
